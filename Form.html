@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guest House Booking System</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; padding: 28px 16px;
+    }
+    /* --- TABS --- */
+    .tabs {
+      display: flex; gap: 0;
+      background: rgba(255,255,255,0.15);
+      border-radius: 12px; padding: 5px;
+      margin-bottom: 20px; width: 100%; max-width: 580px;
+    }
+    .tab {
+      flex: 1; padding: 10px 0; text-align: center;
+      color: rgba(255,255,255,0.75); font-size: 14px; font-weight: 600;
+      border-radius: 8px; cursor: pointer; transition: all 0.2s;
+    }
+    .tab.active {
+      background: white; color: #5a4fcf;
+    }
+    /* --- CARDS --- */
+    .card {
+      background: white; border-radius: 16px; padding: 32px;
+      width: 100%; max-width: 580px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    /* --- FORM ELEMENTS --- */
+    .header { text-align: center; margin-bottom: 22px; }
+    .header .icon { font-size: 38px; margin-bottom: 6px; }
+    .header h1 { font-size: 21px; color: #4a3fcf; }
+    .header p  { font-size: 13px; color: #888; margin-top: 3px; }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: #444; margin-bottom: 5px; }
+    label span { color: #e53935; }
+    input, select, textarea {
+      width: 100%; padding: 10px 13px;
+      border: 1.5px solid #ddd; border-radius: 8px;
+      font-size: 14px; color: #333; background: #fafafa; transition: border 0.2s;
+    }
+    input:focus, select:focus { outline: none; border-color: #667eea; background: #fff; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .req-id {
+      background: #f0f0ff; border: 1.5px solid #c5c0f0;
+      border-radius: 8px; padding: 10px 13px;
+      font-size: 14px; font-weight: 700; color: #4a3fcf; letter-spacing: 1px;
+    }
+    .btn-submit {
+      width: 100%; padding: 13px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white; border: none; border-radius: 10px;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      margin-top: 6px; transition: opacity 0.2s;
+    }
+    .btn-submit:hover { opacity: 0.88; }
+    .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+    .msg { margin-top: 14px; padding: 13px; border-radius: 8px; font-size: 14px; text-align: center; }
+    .msg.success { background: #e6f4ea; color: #2e7d32; border: 1px solid #a5d6a7; }
+    .msg.error   { background: #fdecea; color: #c62828; border: 1px solid #f5c6c6; }
+    /* --- AVAILABILITY --- */
+    .avail-header { text-align:center; margin-bottom: 20px; }
+    .avail-header .icon { font-size: 36px; }
+    .avail-header h1 { font-size: 20px; color: #0d7a6b; }
+    .avail-header p  { font-size: 13px; color: #888; margin-top: 3px; }
+    .search-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; margin-bottom: 16px; }
+    .btn-search {
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #11998e, #38ef7d);
+      color: white; border: none; border-radius: 8px;
+      font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .btn-search:disabled { opacity: 0.55; cursor: not-allowed; }
+    .err-avail {
+      background: #fdecea; color: #c62828; border: 1px solid #f5c6c6;
+      border-radius: 8px; padding: 12px; font-size: 13px;
+      display: none; margin-bottom: 12px;
+    }
+    .summary { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pill { padding: 5px 15px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+    .pill-g { background: #e6f4ea; color: #2e7d32; }
+    .pill-r { background: #fdecea; color: #c62828; }
+    .pill-b { background: #f0f4ff; color: #1a73e8; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .fbtn {
+      padding: 5px 13px; border-radius: 20px; font-size: 12px;
+      border: 1.5px solid #ddd; background: white; cursor: pointer;
+    }
+    .fbtn.on { border-color: #11998e; background: #e8faf5; color: #0d7a6b; font-weight: 700; }
+    .tbl-wrap { overflow-x: auto; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+    table { width: 100%; border-collapse: collapse; min-width: 480px; }
+    thead tr { background: #0d7a6b; }
+    th { padding: 11px 13px; color: white; font-size: 13px; text-align: left; }
+    td { padding: 10px 13px; font-size: 13px; border-bottom: 1px solid #f0f0f0; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #f7fffe; }
+    .badge { padding: 3px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+    .b-a { background: #e6f4ea; color: #2e7d32; }
+    .b-o { background: #fdecea; color: #c62828; }
+    .gm  { color: #1a73e8; font-weight: 600; }
+    .gf  { color: #d63384; font-weight: 600; }
+    .no-results { text-align: center; padding: 24px; color: #aaa; font-size: 14px; display: none; }
+    .spinner {
+      display: inline-block; width: 15px; height: 15px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white; border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle; margin-right: 5px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media(max-width:480px) {
+      .row2 { grid-template-columns: 1fr; }
+      .search-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('booking')">🏠 Book a Room</div>
+  <div class="tab"        onclick="switchTab('avail')">🔍 Check Availability</div>
+</div>
+
+<!-- MAIN CARD -->
+<div class="card">
+
+  <!-- ===== BOOKING PANEL ===== -->
+  <div class="panel active" id="panel-booking">
+    <div class="header">
+      <div class="icon">🏠</div>
+      <h1>Guest House Booking</h1>
+      <p>Fill in the form below to raise a booking request</p>
+    </div>
+
+    <div class="form-group">
+      <label>Request ID (Auto-generated)</label>
+      <div class="req-id" id="reqIdDisplay">Generating...</div>
+    </div>
+
+    <div class="form-group">
+      <label>Employee ID <span>*</span></label>
+      <input type="text" id="empId" placeholder="e.g. EMP001">
+    </div>
+
+    <div class="row2">
+      <div class="form-group">
+        <label>Full Name <span>*</span></label>
+        <input type="text" id="name" placeholder="Your full name">
+      </div>
+      <div class="form-group">
+        <label>Gender <span>*</span></label>
+        <select id="gender">
+          <option value="">Select</option>
+          <option>Male</option>
+          <option>Female</option>
+          <option>Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="form-group">
+        <label>Check-in Date <span>*</span></label>
+        <input type="date" id="checkIn">
+      </div>
+      <div class="form-group">
+        <label>Check-out Date <span>*</span></label>
+        <input type="date" id="checkOut">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Purpose of Stay <span>*</span></label>
+      <select id="purpose">
+        <option value="">Select purpose</option>
+        <option>Official Visit to Noida Office</option>
+        <option>Training / Workshop</option>
+        <option>Project Assignment</option>
+        <option>Client Meeting</option>
+        <option>New Joining/ Relocation</option>
+        <option>Event related work at office</option>
+      </select>
+    </div>
+
+    <button class="btn-submit" id="submitBtn" onclick="submitForm()">
+      Submit Booking Request
+    </button>
+    <div id="formMsg"></div>
+  </div>
+
+  <!-- ===== AVAILABILITY PANEL ===== -->
+  <div class="panel" id="panel-avail">
+    <div class="avail-header">
+      <div class="icon">🔍</div>
+      <h1>Check Bed Availability</h1>
+      <p>Enter your stay dates to see real-time availability</p>
+    </div>
+
+    <div class="search-row">
+      <div>
+        <label>Check-in Date</label>
+        <input type="date" id="aCheckIn">
+      </div>
+      <div>
+        <label>Check-out Date</label>
+        <input type="date" id="aCheckOut">
+      </div>
+      <div>
+        <button class="btn-search" id="searchBtn" onclick="doSearch()">Search</button>
+      </div>
+    </div>
+
+    <div class="err-avail" id="availErr"></div>
+
+    <div id="availResults" style="display:none">
+      <div class="summary" id="availSummary"></div>
+      <div class="filters">
+        <button class="fbtn on" onclick="applyFilter('all',this)">All</button>
+        <button class="fbtn"    onclick="applyFilter('available',this)">✅ Available</button>
+        <button class="fbtn"    onclick="applyFilter('occupied',this)">🔴 Occupied</button>
+        <button class="fbtn"    onclick="applyFilter('male',this)">♂ Male</button>
+        <button class="fbtn"    onclick="applyFilter('female',this)">♀ Female</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Room</th><th>Bed</th><th>Gender</th>
+              <th>Status</th><th>From</th><th>Till</th>
+            </tr>
+          </thead>
+          <tbody id="availBody"></tbody>
+        </table>
+      </div>
+      <div class="no-results" id="noResults">No beds match this filter.</div>
+    </div>
+  </div>
+
+</div><!-- end card -->
+
+<script>
+  // ---- TAB SWITCHING ----
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach(function(t,i){
+      t.classList.toggle('active', (i === 0 && tab==='booking') || (i === 1 && tab==='avail'));
+    });
+    document.getElementById('panel-booking').classList.toggle('active', tab === 'booking');
+    document.getElementById('panel-avail').classList.toggle('active',   tab === 'avail');
+  }
+
+  // ---- DATE SETUP ----
+  var today = new Date().toISOString().split('T')[0];
+  ['checkIn','checkOut','aCheckIn','aCheckOut'].forEach(function(id){
+    document.getElementById(id).min = today;
+  });
+
+  // Auto-set tomorrow for availability checker
+  var tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+  document.getElementById('aCheckIn').value  = today;
+  document.getElementById('aCheckOut').value = tomorrow.toISOString().split('T')[0];
+
+  document.getElementById('checkIn').addEventListener('change', function(){
+    document.getElementById('checkOut').min = this.value;
+    if (document.getElementById('checkOut').value && document.getElementById('checkOut').value <= this.value) {
+      document.getElementById('checkOut').value = '';
+    }
+  });
+  document.getElementById('aCheckIn').addEventListener('change', function(){
+    document.getElementById('aCheckOut').min = this.value;
+    if (document.getElementById('aCheckOut').value <= this.value) {
+      var nd = new Date(this.value); nd.setDate(nd.getDate()+1);
+      document.getElementById('aCheckOut').value = nd.toISOString().split('T')[0];
+    }
+  });
+
+  // ---- GENERATE REQUEST ID ----
+  google.script.run
+    .withSuccessHandler(function(id){ document.getElementById('reqIdDisplay').textContent = id; })
+    .withFailureHandler(function(){ document.getElementById('reqIdDisplay').textContent = 'GHB-AUTO'; })
+    .generateRequestId();
+
+  // ---- SUBMIT BOOKING ----
+  function submitForm() {
+    var empId   = document.getElementById('empId').value.trim();
+    var name    = document.getElementById('name').value.trim();
+    var gender  = document.getElementById('gender').value;
+    var checkIn = document.getElementById('checkIn').value;
+    var checkOut= document.getElementById('checkOut').value;
+    var purpose = document.getElementById('purpose').value;
+
+    if (!empId || !name || !gender || !checkIn || !checkOut || !purpose) {
+      showFormMsg('Please fill in all required fields.', 'error'); return;
+    }
+    if (checkOut <= checkIn) {
+      showFormMsg('Check-out date must be after check-in date.', 'error'); return;
+    }
+
+    var btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Submitting...';
+
+    google.script.run
+      .withSuccessHandler(function(r){
+        btn.disabled = false; btn.textContent = 'Submit Booking Request';
+        if (r.success) {
+          showFormMsg('&#10003; Request <strong>' + r.requestId + '</strong> submitted! Approval emails sent to your managers.', 'success');
+          // Refresh request ID for next booking
+          google.script.run
+            .withSuccessHandler(function(id){ document.getElementById('reqIdDisplay').textContent = id; })
+            .generateRequestId();
+        } else {
+          showFormMsg('&#10007; ' + r.error, 'error');
+        }
+      })
+      .withFailureHandler(function(e){
+        btn.disabled = false; btn.textContent = 'Submit Booking Request';
+        showFormMsg('&#10007; ' + e.message, 'error');
+      })
+      .submitRequest({ empId:empId, name:name, gender:gender, checkIn:checkIn, checkOut:checkOut, purpose:purpose });
+  }
+
+  function showFormMsg(text, type) {
+    var el = document.getElementById('formMsg');
+    el.className = 'msg ' + type;
+    el.innerHTML = text;
+  }
+
+  // ---- AVAILABILITY SEARCH ----
+  function doSearch() {
+    var cin  = document.getElementById('aCheckIn').value;
+    var cout = document.getElementById('aCheckOut').value;
+    var err  = document.getElementById('availErr');
+    err.style.display = 'none';
+    document.getElementById('availResults').style.display = 'none';
+
+    if (!cin || !cout) { showAvailErr('Please select both dates.'); return; }
+    if (cout <= cin)   { showAvailErr('Check-out must be after check-in.'); return; }
+
+    var btn = document.getElementById('searchBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Checking...';
+
+    google.script.run
+      .withSuccessHandler(function(res){
+        btn.disabled = false; btn.textContent = 'Search';
+        if (!res)          { showAvailErr('No response from server.'); return; }
+        if (res.error)     { showAvailErr(res.error); return; }
+        if (!res.beds || !res.beds.length) { showAvailErr('No inventory data found.'); return; }
+        renderAvail(res.beds);
+        document.getElementById('availResults').style.display = 'block';
+      })
+      .withFailureHandler(function(e){
+        btn.disabled = false; btn.textContent = 'Search';
+        showAvailErr('Error: ' + (e.message || 'Please check Apps Script logs.'));
+      })
+      .checkAvailability(cin, cout);
+  }
+
+  function renderAvail(beds) {
+    var avail = 0, occ = 0, html = '';
+    beds.forEach(function(b){
+      if (b.available) avail++; else occ++;
+      var gc = (b.gender && b.gender.toLowerCase()==='female') ? 'gf' : 'gm';
+      var bc = b.available ? 'b-a' : 'b-o';
+      html +=
+        '<tr data-status="'+(b.available?'available':'occupied')+'" data-gender="'+(b.gender||'').toLowerCase()+'">' +
+        '<td><strong>'+(b.room||'')+'</strong></td>' +
+        '<td>'+(b.bed||'')+'</td>' +
+        '<td class="'+gc+'">'+(b.gender||'—')+'</td>' +
+        '<td><span class="badge '+bc+'">'+(b.available?'Available':'Occupied')+'</span></td>' +
+        '<td>'+(b.occFrom||'—')+'</td>' +
+        '<td>'+(b.occTill||'—')+'</td>' +
+        '</tr>';
+    });
+    document.getElementById('availBody').innerHTML = html ||
+      '<tr><td colspan="6" style="text-align:center;color:#aaa;padding:20px">No data found.</td></tr>';
+    document.getElementById('availSummary').innerHTML =
+      '<span class="pill pill-g">&#10003; '+avail+' Available</span>' +
+      '<span class="pill pill-r">&#9679; '+occ+' Occupied</span>' +
+      '<span class="pill pill-b">Total: '+beds.length+' beds</span>';
+    document.getElementById('noResults').style.display = 'none';
+    // Reset filters
+    document.querySelectorAll('.fbtn').forEach(function(b){ b.classList.remove('on'); });
+    document.querySelectorAll('.fbtn')[0].classList.add('on');
+    document.querySelectorAll('#availBody tr').forEach(function(r){ r.style.display=''; });
+  }
+
+  function applyFilter(type, el) {
+    document.querySelectorAll('.fbtn').forEach(function(b){ b.classList.remove('on'); });
+    el.classList.add('on');
+    var visible = 0;
+    document.querySelectorAll('#availBody tr').forEach(function(r){
+      var show = true;
+      if      (type==='available') show = r.dataset.status  === 'available';
+      else if (type==='occupied')  show = r.dataset.status  === 'occupied';
+      else if (type==='male')      show = r.dataset.gender  === 'male';
+      else if (type==='female')    show = r.dataset.gender  === 'female';
+      r.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    document.getElementById('noResults').style.display = (visible === 0) ? 'block' : 'none';
+  }
+
+  function showAvailErr(msg) {
+    var el = document.getElementById('availErr');
+    el.textContent = '⚠️ ' + msg;
+    el.style.display = 'block';
+  }
+</script>
+</body>
+</html>
